@@ -1,0 +1,37 @@
+name: release
+
+# Publishing a GitHub release builds the binaries that install.sh downloads.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # tags, for arpc --version
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: go test ./...
+      - name: Build
+        run: |
+          # Outside the work tree, so the build is not stamped "+dirty".
+          out="$RUNNER_TEMP/dist"
+          mkdir -p "$out"
+          for target in darwin/amd64 darwin/arm64 linux/amd64 linux/arm64; do
+            os=${target%/*} arch=${target#*/}
+            CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath -ldflags="-s -w" -o "$RUNNER_TEMP/$target/arpc" ./cmd/arpc
+            tar -czf "$out/arpc_${os}_${arch}.tar.gz" -C "$RUNNER_TEMP/$target" arpc
+          done
+          cd "$out"
+          sha256sum *.tar.gz > checksums.txt
+      - name: Upload
+        run: gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP"/dist/*
+        env:
+          GH_TOKEN: ${{ github.token }}

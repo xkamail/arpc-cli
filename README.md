@@ -5,17 +5,29 @@ Use `arpc invoke` in bots and scripts instead of `curl`.
 
 ## Install
 
-```sh
-go install ./cmd/arpc          # installs to $(go env GOPATH)/bin
-# or
-go build -o arpc ./cmd/arpc    # builds ./arpc
-```
-
-The binary must be on your `PATH`:
+macOS and Linux (amd64, arm64). Go is not necessary:
 
 ```sh
-export PATH="$PATH:$(go env GOPATH)/bin"
+curl -fsSL https://raw.githubusercontent.com/xkamail/arpc-cli/main/install.sh | sh
 ```
+
+The script downloads the latest release, verifies its checksum and installs `arpc` to
+`~/.local/bin`. To change this, set variables on the `sh` side of the pipe:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/xkamail/arpc-cli/main/install.sh |
+  ARPC_VERSION=v0.1.0 ARPC_INSTALL_DIR=/usr/local/bin sh
+```
+
+With Go:
+
+```sh
+go install github.com/xkamail/arpc-cli/cmd/arpc@latest   # installs to $(go env GOPATH)/bin
+```
+
+From a clone: `go install ./cmd/arpc`, or `go build -o arpc ./cmd/arpc`.
+
+The install directory must be on your `PATH`. Check with `arpc --version`.
 
 ## Profiles
 
@@ -48,6 +60,8 @@ arpc auth set myapi                       # hidden prompt
 some-secret-tool read key | arpc auth set myapi   # from stdin
 arpc auth remove myapi
 ```
+
+On Linux the keychain needs a Secret Service provider. On headless hosts, use `ARPC_API_KEY`.
 
 ### Environment override
 
@@ -118,3 +132,6 @@ Redirects are not followed, so that the key is not sent to a different host.
 ```sh
 go test ./...    # uses httptest and a mock keychain
 ```
+
+To release, publish a GitHub release with a `vX.Y.Z` tag. The `release` workflow builds the
+binaries and uploads them to it.

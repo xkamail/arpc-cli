@@ -4,6 +4,7 @@ package cli
 import (
 	"io"
 	"os"
+	"runtime/debug"
 
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
@@ -16,9 +17,18 @@ func New() *cobra.Command {
 		Short:         "Client for APIs in the acoshift/arpc format",
 		SilenceUsage:  true,
 		SilenceErrors: true,
+		Version:       version(),
 	}
 	root.AddCommand(profileCmd(), authCmd(), invokeCmd())
 	return root
+}
+
+// version is the module version that the Go toolchain stamps into the binary.
+func version() string {
+	if info, ok := debug.ReadBuildInfo(); ok && info.Main.Version != "" {
+		return info.Main.Version
+	}
+	return "(devel)"
 }
 
 func group(use, short string, sub ...*cobra.Command) *cobra.Command {

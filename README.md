@@ -29,6 +29,16 @@ From a clone: `go install ./cmd/arpc`, or `go build -o arpc ./cmd/arpc`.
 
 The install directory must be on your `PATH`. Check with `arpc --version`.
 
+### Upgrade
+
+```sh
+arpc upgrade                        # latest release
+ARPC_VERSION=v0.1.0 arpc upgrade    # a specific release
+```
+
+It downloads the release, verifies its checksum and replaces the current binary. It needs
+`curl`, and write access to the folder of the binary.
+
 ## Profiles
 
 A profile is a base URL and an auth type.

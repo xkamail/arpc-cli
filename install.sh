@@ -49,7 +49,9 @@ main() {
 
 	tar -xzf "$tmp/$asset" -C "$tmp" arpc
 	mkdir -p "$dir"
-	install -m 755 "$tmp/arpc" "$dir/arpc"
+	# Rename into place: macOS can kill a binary that is overwritten in place.
+	install -m 755 "$tmp/arpc" "$dir/.arpc.new"
+	mv -f "$dir/.arpc.new" "$dir/arpc"
 
 	echo "installed $("$dir/arpc" --version) to $dir/arpc"
 	case ":$PATH:" in

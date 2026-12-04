@@ -19,7 +19,7 @@ func New() *cobra.Command {
 		SilenceErrors: true,
 		Version:       version(),
 	}
-	root.AddCommand(profileCmd(), authCmd(), invokeCmd())
+	root.AddCommand(profileCmd(), authCmd(), invokeCmd(), upgradeCmd())
 	return root
 }
 
